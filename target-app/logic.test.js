@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  applyDiscount,
+  buildUserSlug,
+  searchCatalog,
+  splitBill,
+  summarizeInvoice,
+} from './logic.js';
+
+test('splitBill divides a positive bill evenly', () => {
+  const result = splitBill(100, 4);
+  assert.equal(result.status, 200);
+  assert.equal(result.perPerson, 25);
+});
+
+test('applyDiscount applies a standard percentage', () => {
+  const result = applyDiscount(200, 10);
+  assert.equal(result.status, 200);
+  assert.equal(result.finalAmount, 180);
+});
+
+test('buildUserSlug normalizes plain names', () => {
+  const result = buildUserSlug('Alice Smith');
+  assert.equal(result.status, 200);
+  assert.equal(result.slug, 'alice-smith');
+});
+
+test('summarizeInvoice totals valid items', () => {
+  const result = summarizeInvoice({ items: [{ price: 10, qty: 2 }] });
+  assert.equal(result.status, 200);
+  assert.equal(result.subtotal, 20);
+});
+
+test('searchCatalog matches plain text', () => {
+  const result = searchCatalog('Omega');
+  assert.equal(result.status, 200);
+  assert.equal(result.count, 1);
+});

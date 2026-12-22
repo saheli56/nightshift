@@ -1,0 +1,42 @@
+export function splitBill(total, people) {
+  if (typeof total !== 'number' || Number.isNaN(total)) {
+    return { error: 'total must be a number', status: 400 };
+  }
+  const perPerson = Number((total / people).toFixed(2));
+  return { status: 200, total, people, perPerson };
+}
+
+export function applyDiscount(amount, percent) {
+  if (typeof amount !== 'number' || typeof percent !== 'number') {
+    return { error: 'amount and percent must be numbers', status: 400 };
+  }
+  const finalAmount = Number((amount - (amount * percent) / 100).toFixed(2));
+  return { status: 200, original: amount, percent, finalAmount };
+}
+
+export function buildUserSlug(name) {
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return { status: 200, slug };
+}
+
+export function summarizeInvoice(invoice) {
+  const subtotal = invoice.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+  return { status: 200, itemCount: invoice.items.length, subtotal: Number(subtotal.toFixed(2)) };
+}
+
+const SAMPLE_ITEMS = [
+  { id: 1, title: 'Omega crash-safe workflow' },
+  { id: 2, title: 'Tirion headless code fixer' },
+  { id: 3, title: 'SonarQube quality gate' },
+  { id: 4, title: 'Morning handover report' },
+];
+
+export function searchCatalog(query) {
+  const pattern = new RegExp(query, 'i');
+  const matches = SAMPLE_ITEMS.filter((item) => pattern.test(item.title));
+  return { status: 200, count: matches.length, matches };
+}
