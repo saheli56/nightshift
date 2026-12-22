@@ -1,0 +1,29 @@
+{
+  "name": "nightwatch",
+  "version": "1.0.0",
+  "description": "Autonomous overnight API reliability agent crew powered by Omega, Tirion, and SonarQube.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.ts",
+    "target": "node target-app/server.js",
+    "test": "node --test target-app/*.test.js",
+    "typecheck": "tsc --noEmit",
+    "report": "node src/report/generate.ts"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "keywords": [
+    "nightwatch",
+    "omega",
+    "tirion",
+    "sonarqube",
+    "ai-agents"
+  ],
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@future-agi/omega-core": "*",
+    "@future-agi/omega-memory": "*",
+    "@future-agi/omega-sdk": "*"
+  }
+}
