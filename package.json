@@ -25,5 +25,9 @@
     "@future-agi/omega-core": "*",
     "@future-agi/omega-memory": "*",
     "@future-agi/omega-sdk": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
   }
 }
