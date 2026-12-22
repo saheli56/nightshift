@@ -4,7 +4,7 @@ import { runTirionFix } from './agents/fixer.ts';
 import { checkSonarGate, runTestSuite } from './agents/gatekeeper.ts';
 import { writeMorningReport } from './report/generate.ts';
 import type { RunState } from './types.ts';
-import { loadState, logEvent, saveState } from './utils/state.ts';
+import { loadState, logEvent, recordOmegaEvent, resetState, saveState } from './utils/state.ts';
 
 function readFlagValue(flag: string): string | undefined {
   const index = process.argv.indexOf(flag);
@@ -21,11 +21,13 @@ const TARGET_BASE_URL = (
 ).replace(/\/$/, '');
 const SPEC_PATH = readFlagValue('--spec') ?? process.env.OPENAPI_SPEC_PATH;
 const SOURCE_DIR = readFlagValue('--source') ?? process.env.TARGET_SOURCE_DIR ?? 'target-app';
-const SHIFT_DURATION_HOURS = Number(process.env.SHIFT_DURATION_HOURS ?? 6);
-const PROBE_INTERVAL_MS = Number(process.env.FUZZ_INTERVAL_MS ?? 15_000);
-const ENABLE_TIRION_AUTOFIX = process.env.ENABLE_TIRION_AUTOFIX === 'true';
+const SHIFT_DURATION_HOURS = Number(readFlagValue('--hours') ?? process.env.SHIFT_DURATION_HOURS ?? 6);
+const PROBE_INTERVAL_MS = Number(readFlagValue('--interval') ?? process.env.FUZZ_INTERVAL_MS ?? 15_000);
+const ENABLE_TIRION_AUTOFIX =
+  process.argv.includes('--autofix') || process.env.ENABLE_TIRION_AUTOFIX === 'true';
 const TIRION_TIMEOUT_MS = Number(process.env.TIRION_TIMEOUT_MS ?? 120_000);
 const RUN_ONCE = process.argv.includes('--once');
+const SHOULD_RESET = process.argv.includes('--reset');
 
 let shuttingDown = false;
 process.on('SIGINT', () => {
@@ -47,10 +49,9 @@ async function runSingleCycle(state: RunState): Promise<void> {
     state.plan = plan.probes;
     state.phase = 'PROBE';
     saveState(state);
-    logEvent(
-      'mapper',
-      `Discovered ${plan.discoveredRoutes.length} routes and queued ${plan.probes.length} generic probes.`
-    );
+    const summary = `Discovered ${plan.discoveredRoutes.length} routes and queued ${plan.probes.length} generic probes.`;
+    logEvent('mapper', summary);
+    await recordOmegaEvent('mapper', 'plan-created', summary);
   }
 
   for (const probe of state.plan) {
@@ -65,12 +66,16 @@ async function runSingleCycle(state: RunState): Promise<void> {
     if (!result.ok && result.finding) {
       state.findings.push(result.finding);
       logEvent('prober', `FAILURE in ${probe.id}: ${result.finding.reason}`);
+      await recordOmegaEvent('prober', 'failure-detected', `${probe.id}: ${result.finding.reason}`, [
+        `status-${result.finding.status}`,
+      ]);
       const fixResult = await runTirionFix(result.finding, {
         enableAutofix: ENABLE_TIRION_AUTOFIX,
         timeoutMs: TIRION_TIMEOUT_MS,
       });
       state.fixAttempts.push(fixResult);
       logEvent('fixer', `Fix step for ${probe.id}: ${fixResult.status} (${fixResult.mode})`);
+      await recordOmegaEvent('fixer', 'fix-attempt', `${probe.id}: ${fixResult.status} (${fixResult.mode})`);
     } else {
       logEvent('prober', `Probe ${probe.id} passed (HTTP ${result.status}).`);
     }
@@ -90,10 +95,9 @@ async function runSingleCycle(state: RunState): Promise<void> {
     sonarStatus: sonar.status,
     sonarReason: sonar.reason,
   });
-  logEvent(
-    'gatekeeper',
-    `Tests: ${tests.passed ? 'PASSED' : 'FAILED'} | SonarQube: ${sonar.status}`
-  );
+  const gateSummary = `Tests: ${tests.passed ? 'PASSED' : 'FAILED'} | SonarQube: ${sonar.status}`;
+  logEvent('gatekeeper', gateSummary);
+  await recordOmegaEvent('gatekeeper', 'gate-check', gateSummary);
 
   state.cyclesCompleted += 1;
   state.phase = 'REPORT';
@@ -101,17 +105,24 @@ async function runSingleCycle(state: RunState): Promise<void> {
 
   const reportPath = writeMorningReport(state);
   logEvent('reporter', `Updated Morning Report at ${reportPath}`);
+  await recordOmegaEvent('reporter', 'report-updated', `Morning Report written to ${reportPath}`);
 }
 
 async function main(): Promise<void> {
+  if (SHOULD_RESET) {
+    resetState();
+    logEvent('system', 'Cleared previous checkpoint and Omega memory state.');
+  }
+
   const { state, resumed } = loadState();
   if (resumed) {
-    logEvent(
-      'system',
-      `Resumed from checkpoint (resume #${state.resumes}, ${state.completedProbeIds.length}/${state.plan.length} probes done).`
-    );
+    const resumeMsg = `Resumed from checkpoint (resume #${state.resumes}, ${state.completedProbeIds.length}/${state.plan.length} probes done).`;
+    logEvent('system', resumeMsg);
+    await recordOmegaEvent('system', 'resumed', resumeMsg);
   } else {
-    logEvent('system', `Starting fresh Nightwatch shift (target=${TARGET_BASE_URL}).`);
+    const startMsg = `Starting fresh Nightwatch shift (target=${TARGET_BASE_URL}, hours=${SHIFT_DURATION_HOURS}).`;
+    logEvent('system', startMsg);
+    await recordOmegaEvent('system', 'started', startMsg);
   }
   saveState(state);
 

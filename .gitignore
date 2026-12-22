@@ -1,6 +1,7 @@
 node_modules/
 .env
 .omega/
+state/
 *.log
 !runs/*.log
 !runs/.gitkeep
