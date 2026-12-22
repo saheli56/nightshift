@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-raised: #141414;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --text: #ededed;
+  --text-2: #a1a1a1;
+  --muted: #6e6e6e;
+  --accent: #ededed;
+  --chart-bar: #d4d4d4;
+  --ok: #46a758;
+  --bad: #e5484d;
+  --warn: #a1a1a1;
+  --zoom: 1;
+}
+
+html[data-theme="light"] {
+  --bg: #f5f2eb;
+  --surface: #fbf9f5;
+  --surface-raised: #ece8df;
+  --border: rgba(20, 20, 19, 0.1);
+  --border-strong: rgba(20, 20, 19, 0.24);
+  --text: #171614;
+  --text-2: #57534e;
+  --muted: #78716c;
+  --accent: #171614;
+  --chart-bar: #292524;
+  --ok: #2b7a3d;
+  --bad: #b42318;
+  --warn: #57534e;
+}
+
+html {
+  font-size: calc(16px * var(--zoom));
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-mono-code {
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

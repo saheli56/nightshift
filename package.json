@@ -6,6 +6,9 @@
   "scripts": {
     "start": "node src/index.ts",
     "target": "node target-app/server.js",
+    "dashboard": "node src/dashboard/server.ts",
+    "dashboard:dev": "npm --prefix dashboard run dev",
+    "dashboard:build": "npm --prefix dashboard run build",
     "test": "node --test target-app/*.test.js src/**/*.test.ts",
     "test:coverage": "mkdir -p coverage && node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info target-app/*.test.js src/**/*.test.ts",
     "typecheck": "tsc --noEmit",
