@@ -64,18 +64,31 @@ async function runSingleCycle(state: RunState): Promise<void> {
     logEvent('prober', `Running probe ${probe.id} (${probe.method} ${probe.path})`);
     const result = await runProbe(TARGET_BASE_URL, probe);
     if (!result.ok && result.finding) {
-      state.findings.push(result.finding);
-      logEvent('prober', `FAILURE in ${probe.id}: ${result.finding.reason}`);
-      await recordOmegaEvent('prober', 'failure-detected', `${probe.id}: ${result.finding.reason}`, [
-        `status-${result.finding.status}`,
-      ]);
-      const fixResult = await runTirionFix(result.finding, {
-        enableAutofix: ENABLE_TIRION_AUTOFIX,
-        timeoutMs: TIRION_TIMEOUT_MS,
-      });
-      state.fixAttempts.push(fixResult);
-      logEvent('fixer', `Fix step for ${probe.id}: ${fixResult.status} (${fixResult.mode})`);
-      await recordOmegaEvent('fixer', 'fix-attempt', `${probe.id}: ${fixResult.status} (${fixResult.mode})`);
+      const incoming = result.finding;
+      const existing = state.findings.find(
+        (item) => item.signature && incoming.signature && item.signature === incoming.signature
+      );
+      if (existing) {
+        existing.occurrences = (existing.occurrences ?? 1) + 1;
+        existing.latencyMs = incoming.latencyMs;
+        logEvent(
+          'prober',
+          `RECURRING failure in ${probe.id} (seen ${existing.occurrences}x): ${incoming.reason}`
+        );
+      } else {
+        state.findings.push(incoming);
+        logEvent('prober', `FAILURE in ${probe.id} (${incoming.latencyMs ?? 0}ms): ${incoming.reason}`);
+        await recordOmegaEvent('prober', 'failure-detected', `${probe.id}: ${incoming.reason}`, [
+          `status-${incoming.status}`,
+        ]);
+        const fixResult = await runTirionFix(incoming, {
+          enableAutofix: ENABLE_TIRION_AUTOFIX,
+          timeoutMs: TIRION_TIMEOUT_MS,
+        });
+        state.fixAttempts.push(fixResult);
+        logEvent('fixer', `Fix step for ${probe.id}: ${fixResult.status} (${fixResult.mode})`);
+        await recordOmegaEvent('fixer', 'fix-attempt', `${probe.id}: ${fixResult.status} (${fixResult.mode})`);
+      }
     } else {
       logEvent('prober', `Probe ${probe.id} passed (HTTP ${result.status}).`);
     }

@@ -40,8 +40,10 @@ export async function runProbe(baseUrl: string, probe: Probe): Promise<ProbeResu
     signal: AbortSignal.timeout(5000),
   };
 
+  const startedAt = performance.now();
   try {
     const response = await fetch(url, options);
+    const latencyMs = Math.round(performance.now() - startedAt);
     const text = await response.text();
     let data: unknown = null;
     try {
@@ -55,32 +57,42 @@ export async function runProbe(baseUrl: string, probe: Probe): Promise<ProbeResu
       return { ok: true, status: response.status, finding: null };
     }
 
+    const route = `${probe.method} ${probe.path}`;
     return {
       ok: false,
       status: response.status,
       finding: {
         probeId: probe.id,
-        route: `${probe.method} ${probe.path}`,
+        route,
         status: response.status,
         reason: anomaly,
         note: probe.note,
         reproCurl: buildCurl(baseUrl, probe),
         foundAt: new Date().toISOString(),
+        latencyMs,
+        signature: `${route}|${response.status}|${anomaly}`,
+        occurrences: 1,
       },
     };
   } catch (err) {
+    const latencyMs = Math.round(performance.now() - startedAt);
     const message = err instanceof Error ? err.message : 'Network error';
+    const route = `${probe.method} ${probe.path}`;
+    const reason = `Request failed: ${message}`;
     return {
       ok: false,
       status: 0,
       finding: {
         probeId: probe.id,
-        route: `${probe.method} ${probe.path}`,
+        route,
         status: 0,
-        reason: `Request failed: ${message}`,
+        reason,
         note: probe.note,
         reproCurl: buildCurl(baseUrl, probe),
         foundAt: new Date().toISOString(),
+        latencyMs,
+        signature: `${route}|0|${reason}`,
+        occurrences: 1,
       },
     };
   }

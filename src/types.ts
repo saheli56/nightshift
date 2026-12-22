@@ -23,6 +23,9 @@ export interface Finding {
   note: string;
   reproCurl: string;
   foundAt: string;
+  latencyMs?: number;
+  signature?: string;
+  occurrences?: number;
 }
 
 export interface ProbeResult {

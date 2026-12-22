@@ -33,7 +33,9 @@ export function buildMorningReport(state: RunState): string {
     lines.push('No runtime failures caught in this run.');
   } else {
     for (const finding of state.findings) {
-      lines.push(`### ${finding.probeId} — \`${finding.route}\``);
+      const seenText = finding.occurrences && finding.occurrences > 1 ? ` (seen ${finding.occurrences}x)` : '';
+      const latencyText = typeof finding.latencyMs === 'number' ? ` · ${finding.latencyMs}ms` : '';
+      lines.push(`### ${finding.probeId} — \`${finding.route}\`${seenText}${latencyText}`);
       lines.push(`- **Reason:** ${finding.reason}`);
       lines.push(`- **Repro:** \`${finding.reproCurl}\``);
       lines.push('');
