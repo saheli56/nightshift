@@ -7,8 +7,8 @@
   --border: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.22);
   --text: #ededed;
-  --text-2: #a1a1a1;
-  --muted: #6e6e6e;
+  --text-2: #c4c4c4;
+  --muted: #9a9a9a;
   --accent: #ededed;
   --chart-bar: #d4d4d4;
   --ok: #46a758;
@@ -24,8 +24,8 @@ html[data-theme="light"] {
   --border: rgba(20, 20, 19, 0.1);
   --border-strong: rgba(20, 20, 19, 0.24);
   --text: #171614;
-  --text-2: #57534e;
-  --muted: #78716c;
+  --text-2: #3f3c38;
+  --muted: #57534e;
   --accent: #171614;
   --chart-bar: #292524;
   --ok: #2b7a3d;

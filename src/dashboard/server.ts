@@ -40,7 +40,7 @@ const server = http.createServer((req, res) => {
   if (reqPath === '/api/state') {
     res.writeHead(200, {
       'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Origin': 'http://127.0.0.1:5173',
     });
     res.end(JSON.stringify({ checkpoint: readCheckpoint(), logs: readLogTail() }));
     return;
