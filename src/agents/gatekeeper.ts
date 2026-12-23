@@ -23,20 +23,14 @@ export async function checkSonarGate(): Promise<SonarGateStatus> {
   const token = process.env.SONAR_TOKEN ?? '';
   const dashboardUrl = `${host}/project/overview?id=${encodeURIComponent(projectKey)}`;
 
-  if (!token) {
-    return {
-      checked: false,
-      status: 'SKIPPED',
-      reason: 'SONAR_TOKEN not set; verify quality gate in SonarQube Cloud dashboard.',
-      url: dashboardUrl,
-    };
-  }
-
   try {
     const endpoint = `${host}/api/qualitygates/project_status?projectKey=${encodeURIComponent(projectKey)}`;
-    const auth = Buffer.from(`${token}:`).toString('base64');
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers.Authorization = `Basic ${Buffer.from(`${token}:`).toString('base64')}`;
+    }
     const response = await fetch(endpoint, {
-      headers: { Authorization: `Basic ${auth}` },
+      headers,
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) {

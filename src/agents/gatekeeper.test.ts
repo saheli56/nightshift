@@ -3,18 +3,28 @@ import http from 'node:http';
 import test from 'node:test';
 import { checkSonarGate } from './gatekeeper.ts';
 
-test('checkSonarGate skips cleanly when SONAR_TOKEN is unset', async () => {
+test('checkSonarGate queries public project without SONAR_TOKEN', async () => {
+  const server = http.createServer((_req, res) => {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ projectStatus: { status: 'OK' } }));
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : 0;
+
+  const prevHost = process.env.SONAR_HOST_URL;
   const previous = process.env.SONAR_TOKEN;
+  process.env.SONAR_HOST_URL = `http://127.0.0.1:${port}`;
   delete process.env.SONAR_TOKEN;
   try {
     const result = await checkSonarGate();
-    assert.equal(result.checked, false);
-    assert.equal(result.status, 'SKIPPED');
-    assert.ok(result.url.includes('sonarcloud.io'));
+    assert.equal(result.checked, true);
+    assert.equal(result.status, 'OK');
   } finally {
-    if (previous !== undefined) {
-      process.env.SONAR_TOKEN = previous;
-    }
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    if (prevHost === undefined) delete process.env.SONAR_HOST_URL;
+    else process.env.SONAR_HOST_URL = prevHost;
+    if (previous !== undefined) process.env.SONAR_TOKEN = previous;
   }
 });
 
