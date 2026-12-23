@@ -15,6 +15,9 @@ export function applyDiscount(amount, percent) {
 }
 
 export function buildUserSlug(name) {
+  if (typeof name !== 'string') {
+    return { error: 'name must be a string', status: 400 };
+  }
   const slug = name
     .trim()
     .toLowerCase()

@@ -26,6 +26,12 @@ test('buildUserSlug normalizes plain names', () => {
   assert.equal(result.slug, 'alice-smith');
 });
 
+test('buildUserSlug validates non-string input', () => {
+  const result = buildUserSlug(undefined);
+  assert.equal(result.status, 400);
+  assert.equal(typeof result.error, 'string');
+});
+
 test('summarizeInvoice totals valid items', () => {
   const result = summarizeInvoice({ items: [{ price: 10, qty: 2 }] });
   assert.equal(result.status, 200);

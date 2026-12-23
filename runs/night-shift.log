@@ -19149,3 +19149,33 @@
 [2026-12-23T11:35:30.301Z] [gatekeeper] Tests: PASSED | SonarQube: SKIPPED
 [2026-12-23T11:35:30.309Z] [reporter] Updated Morning Report at /home/masum/Repos (Arch)/Night Shift/runs/morning-report.md
 [2026-12-23T11:35:30.314Z] [system] Nightwatch exited cleanly.
+[2026-12-23T12:23:32.328Z] [system] Cleared previous checkpoint and Omega memory state.
+[2026-12-23T12:23:32.329Z] [system] Starting fresh Nightwatch shift (target=http://127.0.0.1:4000, hours=6).
+[2026-12-23T12:23:32.418Z] [mapper] Discovered 6 routes and queued 22 generic probes.
+[2026-12-23T12:23:32.426Z] [prober] Running probe get-health-baseline (GET /health)
+[2026-12-23T12:23:32.443Z] [prober] Probe get-health-baseline passed (HTTP 200).
+[2026-12-23T12:23:32.443Z] [prober] Running probe get-health-query-q-regex (GET /health?q=(invalid%5B)
+[2026-12-23T12:23:32.446Z] [prober] Probe get-health-query-q-regex passed (HTTP 200).
+[2026-12-23T12:23:32.447Z] [prober] Running probe get-health-query-q-empty (GET /health?q=)
+[2026-12-23T12:23:32.449Z] [prober] Probe get-health-query-q-empty passed (HTTP 200).
+[2026-12-23T12:23:32.450Z] [prober] Running probe get-health-query-id-regex (GET /health?id=(invalid%5B)
+[2026-12-23T12:23:32.451Z] [prober] Probe get-health-query-id-regex passed (HTTP 200).
+[2026-12-23T12:23:32.452Z] [prober] Running probe get-health-query-id-empty (GET /health?id=)
+[2026-12-23T12:23:32.453Z] [prober] Probe get-health-query-id-empty passed (HTTP 200).
+[2026-12-23T12:23:32.453Z] [prober] Running probe post-api-split-bill-empty-object (POST /api/split-bill)
+[2026-12-23T12:23:32.457Z] [prober] Probe post-api-split-bill-empty-object passed (HTTP 400).
+[2026-12-23T12:23:32.457Z] [prober] Running probe post-api-split-bill-null-payload (POST /api/split-bill)
+[2026-12-23T12:23:32.459Z] [prober] Probe post-api-split-bill-null-payload passed (HTTP 400).
+[2026-12-23T12:23:32.459Z] [prober] Running probe post-api-split-bill-edge-number (POST /api/split-bill)
+[2026-12-23T12:23:32.460Z] [prober] Probe post-api-split-bill-edge-number passed (HTTP 200).
+[2026-12-23T12:23:32.461Z] [prober] Running probe post-api-discounts-apply-empty-object (POST /api/discounts/apply)
+[2026-12-23T12:23:32.462Z] [prober] Probe post-api-discounts-apply-empty-object passed (HTTP 400).
+[2026-12-23T12:23:32.463Z] [prober] Running probe post-api-discounts-apply-null-payload (POST /api/discounts/apply)
+[2026-12-23T12:23:32.464Z] [prober] Probe post-api-discounts-apply-null-payload passed (HTTP 200).
+[2026-12-23T12:23:32.464Z] [prober] Running probe post-api-discounts-apply-edge-number (POST /api/discounts/apply)
+[2026-12-23T12:23:32.465Z] [prober] Probe post-api-discounts-apply-edge-number passed (HTTP 200).
+[2026-12-23T12:23:32.465Z] [prober] Running probe post-api-users-slug-empty-object (POST /api/users/slug)
+[2026-12-23T12:23:32.466Z] [prober] FAILURE in post-api-users-slug-empty-object (1ms): Server crashed with HTTP 500: Cannot read properties of undefined (reading 'trim')
+[2026-12-23T12:23:45.165Z] [test] verified state helper
+[2026-12-23T12:23:51.444Z] [test] verified state helper
+[2026-12-23T12:23:54.937Z] [test] verified state helper

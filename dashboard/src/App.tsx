@@ -1,5 +1,6 @@
 import { FileDown, Info, Minus, Moon, Pause, Play, Plus, RefreshCw, Sun } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AboutPanel } from './components/AboutPanel.tsx';
 import { FindingsPanel } from './components/FindingsPanel.tsx';
 import { LatencyChart } from './components/LatencyChart.tsx';
 import { LogPanel } from './components/LogPanel.tsx';
@@ -11,7 +12,7 @@ export default function App() {
   const [zoom, setZoom] = useState<number>(() => Number(localStorage.getItem('nw-zoom') || 1));
   const [paused, setPaused] = useState(false);
   const [spinning, setSpinning] = useState(false);
-  const [activeTab, setActiveTab] = useState<'findings' | 'logs' | 'split'>('findings');
+  const [activeTab, setActiveTab] = useState<'findings' | 'logs' | 'split' | 'about'>('findings');
   const [toast, setToast] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -251,10 +252,11 @@ export default function App() {
             ['findings', 'Findings'],
             ['logs', 'Shift log'],
             ['split', 'Split view'],
+            ['about', 'How it works'],
           ].map(([id, label]) => (
             <button
               key={id}
-              onClick={() => setActiveTab(id as 'findings' | 'logs' | 'split')}
+              onClick={() => setActiveTab(id as 'findings' | 'logs' | 'split' | 'about')}
               className={`cursor-pointer border-b-2 pb-3 text-sm transition ${
                 activeTab === id
                   ? 'border-[var(--text)] font-medium text-[var(--text)]'
@@ -290,6 +292,7 @@ export default function App() {
               <LogPanel logs={data.logs} onNotify={notify} />
             </div>
           )}
+          {activeTab === 'about' && <AboutPanel />}
         </main>
       </div>
 
