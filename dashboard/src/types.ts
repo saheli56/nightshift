@@ -27,6 +27,7 @@ export interface GateResult {
   checkedAt: string;
   testsPassed: boolean;
   sonarStatus: string;
+  sonarReason?: string;
 }
 
 export interface RunState {

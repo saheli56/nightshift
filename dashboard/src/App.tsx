@@ -1,4 +1,4 @@
-import { FileDown, Info, Minus, Moon, Pause, Play, Plus, RefreshCw, Sun } from 'lucide-react';
+import { FileDown, Info, Minus, Moon, Pause, Play, Plus, RefreshCw, Sun, Zap } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AboutPanel } from './components/AboutPanel.tsx';
 import { FindingsPanel } from './components/FindingsPanel.tsx';
@@ -125,7 +125,15 @@ export default function App() {
         <header className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--border)] pb-6">
           <div className="flex flex-wrap items-baseline gap-3">
             <h1 className="font-display text-2xl font-medium tracking-tight">Nightwatch</h1>
-            <span className="text-xs text-[var(--muted)]">by Team Pikachu</span>
+            <button
+              type="button"
+              onClick={() => notify('Pika! Nightwatch is watching.')}
+              className="inline-flex cursor-pointer items-center gap-1 text-xs text-[var(--muted)] transition hover:text-[var(--text)]"
+              title="Team Pikachu"
+            >
+              <span>by Team Pikachu</span>
+              <Zap className="h-3 w-3" />
+            </button>
           </div>
 
           <div className="flex items-center gap-3">
@@ -239,10 +247,23 @@ export default function App() {
         </section>
 
         {s && (
-          <div className="flex items-center justify-between border-b border-[var(--border)] py-3 text-xs text-[var(--text-2)]">
-            <span>Shift elapsed</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] py-3 text-xs text-[var(--text-2)]">
             <span className="font-mono-code tabular-nums">
-              {elapsedHrs}h {elapsedMins}m · started {new Date(s.startedAt).toLocaleTimeString()}
+              Shift elapsed: {elapsedHrs}h {elapsedMins}m · started {new Date(s.startedAt).toLocaleTimeString()}
+            </span>
+            <span className="font-mono-code flex items-center gap-2">
+              <span title={gate?.sonarReason ?? 'No gate check recorded yet'}>
+                SonarQube: {gate?.sonarStatus ?? '—'}
+              </span>
+              <span className="text-[var(--muted)]">·</span>
+              <a
+                href="https://sonarcloud.io/project/overview?id=saheli56_nightshift"
+                target="_blank"
+                rel="noreferrer"
+                className="underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[var(--text)]"
+              >
+                Dashboard
+              </a>
             </span>
           </div>
         )}

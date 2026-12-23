@@ -53,6 +53,15 @@ body {
   font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+html[data-theme="dark"] .mascot-blend {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+
+html[data-theme="light"] .mascot-blend {
+  mix-blend-mode: multiply;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

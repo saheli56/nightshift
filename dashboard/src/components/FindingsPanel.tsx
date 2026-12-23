@@ -168,10 +168,10 @@ export function FindingsPanel({ findings, fixAttempts, searchRef, onNotify }: Pr
                       </pre>
                     </div>
 
-                    {fix?.diff && (
+                    {fix?.diff ? (
                       <div>
                         <div className="mb-2 flex items-center justify-between">
-                          <span className="text-xs text-[var(--muted)]">Tirion patch diff</span>
+                          <span className="text-xs font-medium text-[var(--text-2)]">Tirion patch diff</span>
                           <button
                             onClick={() => copyCurl(`${item.probeId}-diff`, fix.diff ?? '')}
                             className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[var(--muted)] transition hover:text-[var(--text)]"
@@ -180,24 +180,31 @@ export function FindingsPanel({ findings, fixAttempts, searchRef, onNotify }: Pr
                             {copiedId === `${item.probeId}-diff` ? 'Copied' : 'Copy diff'}
                           </button>
                         </div>
-                        <pre className="font-mono-code max-h-64 overflow-auto border-l-2 border-[var(--border-strong)] py-1 pl-3 text-xs leading-5">
+                        <pre className="font-mono-code max-h-[480px] overflow-auto border border-[var(--border)] bg-[var(--surface)] text-xs leading-6">
                           {fix.diff.split('\n').map((line, index) => {
-                            const lineClass = line.startsWith('+') && !line.startsWith('+++')
-                              ? 'text-[var(--ok)]'
-                              : line.startsWith('-') && !line.startsWith('---')
-                                ? 'text-[var(--bad)]'
-                                : line.startsWith('@@')
-                                  ? 'text-[var(--text)]'
+                            const isAdd = line.startsWith('+') && !line.startsWith('+++');
+                            const isDel = line.startsWith('-') && !line.startsWith('---');
+                            const isHunk = line.startsWith('@@') || line.startsWith('diff --git');
+                            const rowClass = isAdd
+                              ? 'bg-[var(--ok)]/10 text-[var(--ok)]'
+                              : isDel
+                                ? 'bg-[var(--bad)]/10 text-[var(--bad)]'
+                                : isHunk
+                                  ? 'bg-[var(--surface-raised)] text-[var(--text)] font-medium'
                                   : 'text-[var(--muted)]';
                             return (
-                              <div key={index} className={lineClass}>
-                                {line}
+                              <div key={index} className={`whitespace-pre px-4 py-0.5 ${rowClass}`}>
+                                {line || ' '}
                               </div>
                             );
                           })}
                         </pre>
                       </div>
-                    )}
+                    ) : fix?.status === 'applied' ? (
+                      <div className="text-xs text-[var(--muted)]">
+                        Fix applied — no additional git diff recorded for this entry.
+                      </div>
+                    ) : null}
                   </div>
                 )}
               </div>
