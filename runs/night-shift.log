@@ -19197,3 +19197,19 @@
 [2026-12-23T12:26:14.861Z] [test] verified state helper
 [2026-12-23T12:26:17.511Z] [test] verified state helper
 [2026-12-23T12:26:22.386Z] [test] verified state helper
+[2026-12-23T12:26:27.010Z] [fixer] Fix step for post-api-invoices-parse-empty-object: applied (tirion-headless)
+[2026-12-23T12:26:27.017Z] [prober] Running probe post-api-invoices-parse-null-payload (POST /api/invoices/parse)
+[2026-12-23T12:26:27.019Z] [prober] FAILURE in post-api-invoices-parse-null-payload (1ms): Server crashed with HTTP 500: invoice.items.reduce is not a function
+[2026-12-23T12:26:53.073Z] [test] verified state helper
+[2026-12-23T12:26:57.503Z] [test] verified state helper
+[2026-12-23T12:28:02.242Z] [test] verified state helper
+[2026-12-23T12:28:05.925Z] [fixer] Fix step for post-api-invoices-parse-null-payload: applied (tirion-headless)
+[2026-12-23T12:28:05.932Z] [prober] Running probe post-api-invoices-parse-edge-number (POST /api/invoices/parse)
+[2026-12-23T12:28:05.934Z] [prober] RECURRING failure in post-api-invoices-parse-edge-number (seen 2x): Server crashed with HTTP 500: Cannot read properties of undefined (reading 'reduce')
+[2026-12-23T12:28:05.934Z] [prober] Running probe get-api-search-baseline (GET /api/search)
+[2026-12-23T12:28:05.935Z] [prober] Probe get-api-search-baseline passed (HTTP 200).
+[2026-12-23T12:28:05.935Z] [prober] Running probe get-api-search-query-q-regex (GET /api/search?q=(invalid%5B)
+[2026-12-23T12:28:05.936Z] [prober] FAILURE in get-api-search-query-q-regex (0ms): Server crashed with HTTP 500: Invalid regular expression: /(invalid[/i: Unterminated character class
+[2026-12-23T12:28:18.142Z] [test] verified state helper
+[2026-12-23T12:28:20.664Z] [test] verified state helper
+[2026-12-23T12:28:23.207Z] [test] verified state helper

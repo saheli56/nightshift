@@ -47,7 +47,7 @@ test('summarizeInvoice totals valid items', () => {
 });
 
 test('summarizeInvoice validates missing or invalid payload / items', () => {
-  for (const val of [undefined, null, {}, { items: null }, { items: 'not-an-array' }, { items: [{ price: '10', qty: 2 }] }, { items: [{ price: 10, qty: -1 }] }]) {
+  for (const val of [undefined, null, {}, { items: null }, { items: 'not-an-array' }, { items: [{ price: '10', qty: 2 }] }, { items: [{ price: 10, qty: -1 }] }, { value: null, name: null, items: 'not-an-array', amount: -1, percent: 150, people: 0 }]) {
     const result = summarizeInvoice(val);
     assert.equal(result.status, 400);
     assert.equal(typeof result.error, 'string');
@@ -58,4 +58,12 @@ test('searchCatalog matches plain text', () => {
   const result = searchCatalog('Omega');
   assert.equal(result.status, 200);
   assert.equal(result.count, 1);
+});
+
+test('searchCatalog returns 400 status on invalid regular expression or non-string query', () => {
+  for (const val of ['(invalid[', 12345, null, undefined]) {
+    const result = searchCatalog(val);
+    assert.equal(result.status, 400);
+    assert.equal(typeof result.error, 'string');
+  }
 });

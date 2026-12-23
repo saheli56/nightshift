@@ -53,7 +53,15 @@ const SAMPLE_ITEMS = [
 ];
 
 export function searchCatalog(query) {
-  const pattern = new RegExp(query, 'i');
+  if (typeof query !== 'string') {
+    return { error: 'query must be a string', status: 400 };
+  }
+  let pattern;
+  try {
+    pattern = new RegExp(query, 'i');
+  } catch {
+    return { error: 'Invalid regular expression', status: 400 };
+  }
   const matches = SAMPLE_ITEMS.filter((item) => pattern.test(item.title));
   return { status: 200, count: matches.length, matches };
 }
