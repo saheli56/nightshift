@@ -58,3 +58,21 @@ test('checkSonarGate parses OK and HTTP error responses', async () => {
     else process.env.SONAR_PROJECT_KEY = prevKey;
   }
 });
+
+test('checkSonarGate handles unreachable host cleanly', async () => {
+  const prevHost = process.env.SONAR_HOST_URL;
+  const prevToken = process.env.SONAR_TOKEN;
+  process.env.SONAR_HOST_URL = 'http://127.0.0.1:1';
+  process.env.SONAR_TOKEN = 'test-token';
+  try {
+    const result = await checkSonarGate();
+    assert.equal(result.checked, false);
+    assert.equal(result.status, 'ERROR');
+    assert.ok(result.reason.length > 0);
+  } finally {
+    if (prevHost === undefined) delete process.env.SONAR_HOST_URL;
+    else process.env.SONAR_HOST_URL = prevHost;
+    if (prevToken === undefined) delete process.env.SONAR_TOKEN;
+    else process.env.SONAR_TOKEN = prevToken;
+  }
+});

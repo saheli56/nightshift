@@ -24,4 +24,18 @@ test('runTirionFix queues finding in dry-run mode', async () => {
   assert.equal(result.mode, 'dry-run');
   assert.equal(result.status, 'queued-for-tirion');
   assert.equal(result.probeId, sampleFinding.probeId);
+  assert.ok(result.prompt?.includes(sampleFinding.route));
+});
+
+test('runTirionFix reports failure cleanly when autofix binary fails', async () => {
+  const prevPath = process.env.PATH;
+  process.env.PATH = '';
+  try {
+    const result = await runTirionFix(sampleFinding, { enableAutofix: true, timeoutMs: 2000 });
+    assert.equal(result.mode, 'tirion-headless');
+    assert.equal(result.status, 'failed');
+    assert.ok(typeof result.summary === 'string' && result.summary.length > 0);
+  } finally {
+    process.env.PATH = prevPath;
+  }
 });

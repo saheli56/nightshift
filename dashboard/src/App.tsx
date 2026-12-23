@@ -1,4 +1,4 @@
-import { Info, Minus, Moon, Pause, Play, Plus, RefreshCw, Sun } from 'lucide-react';
+import { FileDown, Info, Minus, Moon, Pause, Play, Plus, RefreshCw, Sun } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FindingsPanel } from './components/FindingsPanel.tsx';
 import { LatencyChart } from './components/LatencyChart.tsx';
@@ -84,6 +84,37 @@ export default function App() {
   const applied = s?.fixAttempts.filter((item) => item.status === 'applied').length ?? 0;
   const failed = s?.fixAttempts.filter((item) => item.status === 'failed').length ?? 0;
 
+  function exportReport() {
+    if (!s) {
+      notify('No run data yet');
+      return;
+    }
+    const lines = [
+      '# Nightwatch — Morning Handover Report',
+      '',
+      `> Exported: ${new Date().toISOString()}`,
+      `> Probes: ${s.completedProbeIds.length} | Failures: ${s.findings.length} | Cycles: ${s.cyclesCompleted} | Resumes: ${s.resumes}`,
+      '',
+      '## Findings',
+      ...(s.findings.length === 0
+        ? ['No runtime failures recorded.']
+        : s.findings.flatMap((f) => [
+            `### \`${f.route}\``,
+            `- **Reason:** ${f.reason}`,
+            `- **Repro:** \`${f.reproCurl}\``,
+            '',
+          ])),
+    ];
+    const blob = new Blob([`${lines.join('\n')}\n`], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'morning-report.md';
+    link.click();
+    URL.revokeObjectURL(url);
+    notify('Report exported');
+  }
+
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <div className="mx-auto max-w-5xl px-6 py-10 md:px-10 md:py-14">
@@ -152,6 +183,14 @@ export default function App() {
                 className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded border border-[var(--border)] text-[var(--text-2)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
               >
                 {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+              </button>
+              <button
+                aria-label="Export morning report"
+                title="Export morning report"
+                onClick={exportReport}
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded border border-[var(--border)] text-[var(--text-2)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
+              >
+                <FileDown className="h-4 w-4" />
               </button>
               <button
                 aria-label="Refresh now"

@@ -151,20 +151,53 @@ export function FindingsPanel({ findings, fixAttempts, searchRef, onNotify }: Pr
                   </div>
                 </button>
                 {isOpen && (
-                  <div className="pb-4 pl-6">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-xs text-[var(--muted)]">Minimal repro</span>
-                      <button
-                        onClick={() => copyCurl(item.probeId, item.reproCurl)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[var(--muted)] transition hover:text-[var(--text)]"
-                      >
-                        {copiedId === item.probeId ? <Check className="h-3.5 w-3.5 text-[var(--ok)]" /> : <Copy className="h-3.5 w-3.5" />}
-                        {copiedId === item.probeId ? 'Copied' : 'Copy'}
-                      </button>
+                  <div className="space-y-4 pb-4 pl-6">
+                    <div>
+                      <div className="mb-2 flex items-center justify-between">
+                        <span className="text-xs text-[var(--muted)]">Minimal repro</span>
+                        <button
+                          onClick={() => copyCurl(item.probeId, item.reproCurl)}
+                          className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[var(--muted)] transition hover:text-[var(--text)]"
+                        >
+                          {copiedId === item.probeId ? <Check className="h-3.5 w-3.5 text-[var(--ok)]" /> : <Copy className="h-3.5 w-3.5" />}
+                          {copiedId === item.probeId ? 'Copied' : 'Copy'}
+                        </button>
+                      </div>
+                      <pre className="font-mono-code overflow-x-auto border-l-2 border-[var(--border-strong)] py-1 pl-3 text-xs text-[var(--text-2)]">
+                        {item.reproCurl}
+                      </pre>
                     </div>
-                    <pre className="font-mono-code overflow-x-auto border-l-2 border-[var(--border-strong)] py-1 pl-3 text-xs text-[var(--text-2)]">
-                      {item.reproCurl}
-                    </pre>
+
+                    {fix?.diff && (
+                      <div>
+                        <div className="mb-2 flex items-center justify-between">
+                          <span className="text-xs text-[var(--muted)]">Tirion patch diff</span>
+                          <button
+                            onClick={() => copyCurl(`${item.probeId}-diff`, fix.diff ?? '')}
+                            className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[var(--muted)] transition hover:text-[var(--text)]"
+                          >
+                            {copiedId === `${item.probeId}-diff` ? <Check className="h-3.5 w-3.5 text-[var(--ok)]" /> : <Copy className="h-3.5 w-3.5" />}
+                            {copiedId === `${item.probeId}-diff` ? 'Copied' : 'Copy diff'}
+                          </button>
+                        </div>
+                        <pre className="font-mono-code max-h-64 overflow-auto border-l-2 border-[var(--border-strong)] py-1 pl-3 text-xs leading-5">
+                          {fix.diff.split('\n').map((line, index) => {
+                            const lineClass = line.startsWith('+') && !line.startsWith('+++')
+                              ? 'text-[var(--ok)]'
+                              : line.startsWith('-') && !line.startsWith('---')
+                                ? 'text-[var(--bad)]'
+                                : line.startsWith('@@')
+                                  ? 'text-[var(--text)]'
+                                  : 'text-[var(--muted)]';
+                            return (
+                              <div key={index} className={lineClass}>
+                                {line}
+                              </div>
+                            );
+                          })}
+                        </pre>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

@@ -20,6 +20,7 @@ export interface FixAttempt {
   mode: string;
   status: 'queued-for-tirion' | 'applied' | 'failed';
   summary?: string;
+  diff?: string;
 }
 
 export interface GateResult {

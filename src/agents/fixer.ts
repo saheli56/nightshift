@@ -45,11 +45,24 @@ export async function runTirionFix(
       timeout: timeoutMs,
       maxBuffer: 2 * 1024 * 1024,
     });
+    let diff: string | undefined;
+    try {
+      const diffResult = await execFileAsync('git', ['diff'], {
+        timeout: 10_000,
+        maxBuffer: 1024 * 1024,
+      });
+      if (diffResult.stdout.trim()) {
+        diff = diffResult.stdout.trim().slice(0, 8000);
+      }
+    } catch {
+      diff = undefined;
+    }
     return {
       probeId: finding.probeId,
       mode: 'tirion-headless',
       status: 'applied',
       summary: (stdout || stderr || 'Tirion completed with no output').trim().slice(0, 400),
+      diff,
       attemptedAt: new Date().toISOString(),
     };
   } catch (err) {

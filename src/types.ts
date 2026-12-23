@@ -40,6 +40,7 @@ export interface FixAttempt {
   status: 'queued-for-tirion' | 'applied' | 'failed';
   prompt?: string;
   summary?: string;
+  diff?: string;
   attemptedAt: string;
 }
 
