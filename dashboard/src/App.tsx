@@ -83,6 +83,9 @@ export default function App() {
   const gate = s?.gateResults.at(-1);
   const applied = s?.fixAttempts.filter((item) => item.status === 'applied').length ?? 0;
   const failed = s?.fixAttempts.filter((item) => item.status === 'failed').length ?? 0;
+  const elapsedMs = s ? Math.max(0, new Date(s.lastUpdatedAt).getTime() - new Date(s.startedAt).getTime()) : 0;
+  const elapsedHrs = Math.floor(elapsedMs / 3_600_000);
+  const elapsedMins = Math.floor((elapsedMs % 3_600_000) / 60_000);
 
   function exportReport() {
     if (!s) {
@@ -233,6 +236,15 @@ export default function App() {
             </div>
           ))}
         </section>
+
+        {s && (
+          <div className="flex items-center justify-between border-b border-[var(--border)] py-3 text-xs text-[var(--text-2)]">
+            <span>Shift elapsed</span>
+            <span className="font-mono-code tabular-nums">
+              {elapsedHrs}h {elapsedMins}m · started {new Date(s.startedAt).toLocaleTimeString()}
+            </span>
+          </div>
+        )}
 
         <nav className="flex items-center gap-6 border-b border-[var(--border)] pt-6" aria-label="View switch">
           {[

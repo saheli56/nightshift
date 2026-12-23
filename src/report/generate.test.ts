@@ -43,3 +43,17 @@ test('buildMorningReport renders recurring findings and latency', () => {
   assert.ok(report.includes('12ms'));
   assert.ok(report.includes('PASSED'));
 });
+
+test('buildMorningReport notes failed tirion fix attempts honestly', () => {
+  const state = createInitialState();
+  state.fixAttempts.push({
+    probeId: 'p2',
+    mode: 'tirion-headless',
+    status: 'failed',
+    summary: 'timeout',
+    attemptedAt: '2026-12-22T00:00:00.000Z',
+  });
+  const report = buildMorningReport(state);
+  assert.ok(report.includes('1 Tirion fix attempt(s) failed'));
+  assert.ok(report.includes('Not run yet'));
+});
