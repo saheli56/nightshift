@@ -30,17 +30,34 @@ const RUN_ONCE = process.argv.includes('--once');
 const SHOULD_RESET = process.argv.includes('--reset');
 
 let shuttingDown = false;
-process.on('SIGINT', () => {
+let sleepTimer: ReturnType<typeof setTimeout> | null = null;
+let wakeSleep: (() => void) | null = null;
+
+function handleShutdown(signal: string): void {
   shuttingDown = true;
-  logEvent('system', 'Received SIGINT — checkpoint saved, exiting cleanly.');
-});
-process.on('SIGTERM', () => {
-  shuttingDown = true;
-  logEvent('system', 'Received SIGTERM — checkpoint saved, exiting cleanly.');
-});
+  logEvent('system', `Received ${signal} — checkpoint saved, exiting cleanly.`);
+  if (sleepTimer) {
+    clearTimeout(sleepTimer);
+    sleepTimer = null;
+  }
+  if (wakeSleep) {
+    wakeSleep();
+    wakeSleep = null;
+  }
+}
+
+process.on('SIGINT', () => handleShutdown('SIGINT'));
+process.on('SIGTERM', () => handleShutdown('SIGTERM'));
 
 function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise((resolve) => {
+    wakeSleep = resolve;
+    sleepTimer = setTimeout(() => {
+      sleepTimer = null;
+      wakeSleep = null;
+      resolve();
+    }, ms);
+  });
 }
 
 async function runSingleCycle(state: RunState): Promise<void> {

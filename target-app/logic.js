@@ -56,12 +56,7 @@ export function searchCatalog(query) {
   if (typeof query !== 'string') {
     return { error: 'query must be a string', status: 400 };
   }
-  let pattern;
-  try {
-    pattern = new RegExp(query, 'i');
-  } catch {
-    return { error: 'Invalid regular expression', status: 400 };
-  }
-  const matches = SAMPLE_ITEMS.filter((item) => pattern.test(item.title));
+  const needle = query.toLowerCase();
+  const matches = SAMPLE_ITEMS.filter((item) => item.title.toLowerCase().includes(needle));
   return { status: 200, count: matches.length, matches };
 }

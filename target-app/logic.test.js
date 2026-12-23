@@ -60,8 +60,12 @@ test('searchCatalog matches plain text', () => {
   assert.equal(result.count, 1);
 });
 
-test('searchCatalog returns 400 status on invalid regular expression or non-string query', () => {
-  for (const val of ['(invalid[', 12345, null, undefined]) {
+test('searchCatalog handles special characters safely and rejects non-string query', () => {
+  const safe = searchCatalog('(invalid[');
+  assert.equal(safe.status, 200);
+  assert.equal(safe.count, 0);
+
+  for (const val of [12345, null, undefined]) {
     const result = searchCatalog(val);
     assert.equal(result.status, 400);
     assert.equal(typeof result.error, 'string');
