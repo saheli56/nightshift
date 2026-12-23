@@ -18,11 +18,17 @@ export function buildUserSlug(name) {
   if (typeof name !== 'string') {
     return { error: 'name must be a string', status: 400 };
   }
-  const slug = name
-    .trim()
+  const trimmed = name.trim();
+  if (!trimmed) {
+    return { error: 'name cannot be empty', status: 400 };
+  }
+  const slug = trimmed
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+  if (!slug) {
+    return { error: 'name must contain alphanumeric characters', status: 400 };
+  }
   return { status: 200, slug };
 }
 

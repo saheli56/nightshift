@@ -19179,3 +19179,15 @@
 [2026-12-23T12:23:45.165Z] [test] verified state helper
 [2026-12-23T12:23:51.444Z] [test] verified state helper
 [2026-12-23T12:23:54.937Z] [test] verified state helper
+[2026-12-23T12:24:01.704Z] [fixer] Fix step for post-api-users-slug-empty-object: applied (tirion-headless)
+[2026-12-23T12:24:01.711Z] [prober] Running probe post-api-users-slug-null-payload (POST /api/users/slug)
+[2026-12-23T12:24:01.713Z] [prober] FAILURE in post-api-users-slug-null-payload (2ms): Server crashed with HTTP 500: Cannot read properties of null (reading 'trim')
+[2026-12-23T12:24:16.699Z] [test] verified state helper
+[2026-12-23T12:24:23.036Z] [test] verified state helper
+[2026-12-23T12:24:27.012Z] [fixer] Fix step for post-api-users-slug-null-payload: applied (tirion-headless)
+[2026-12-23T12:24:27.020Z] [prober] Running probe post-api-users-slug-edge-number (POST /api/users/slug)
+[2026-12-23T12:24:27.022Z] [prober] FAILURE in post-api-users-slug-edge-number (2ms): Server crashed with HTTP 500: name.trim is not a function
+[2026-12-23T12:24:41.260Z] [test] verified state helper
+[2026-12-23T12:24:43.861Z] [test] verified state helper
+[2026-12-23T12:24:45.906Z] [test] verified state helper
+[2026-12-23T12:25:01.588Z] [test] verified state helper

@@ -32,6 +32,14 @@ test('buildUserSlug validates non-string input', () => {
   assert.equal(typeof result.error, 'string');
 });
 
+test('buildUserSlug validates null and empty/whitespace inputs', () => {
+  for (const val of [null, '', '   ', '---', 12345]) {
+    const result = buildUserSlug(val);
+    assert.equal(result.status, 400);
+    assert.equal(typeof result.error, 'string');
+  }
+});
+
 test('summarizeInvoice totals valid items', () => {
   const result = summarizeInvoice({ items: [{ price: 10, qty: 2 }] });
   assert.equal(result.status, 200);
