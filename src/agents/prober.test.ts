@@ -70,6 +70,29 @@ test('runProbe handles ok, 500 crash, and null numeric anomaly', async () => {
   }
 });
 
+test('runProbe handles non-JSON response cleanly', async () => {
+  const server = http.createServer((_req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('plain text ok');
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : 0;
+  try {
+    const result = await runProbe(`http://127.0.0.1:${port}`, {
+      id: 'plain-probe',
+      method: 'GET',
+      path: '/text',
+      body: null,
+      note: 'non-json',
+    });
+    assert.equal(result.ok, true);
+    assert.equal(result.status, 200);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+});
+
 test('runProbe handles unreachable host as network failure', async () => {
   const result = await runProbe('http://127.0.0.1:1', {
     id: 'net-fail',

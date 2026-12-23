@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -54,4 +55,29 @@ test('buildProbePlan returns empty list for missing source dir', async () => {
   const result = await buildProbePlan({ sourceDir: path.join(os.tmpdir(), 'does-not-exist-nw') });
   assert.equal(result.discoveredRoutes.length, 0);
   assert.equal(result.probes.length, 0);
+});
+
+test('buildProbePlan fetches OpenAPI spec over HTTP and handles error status', async () => {
+  const server = http.createServer((req, res) => {
+    if (req.url === '/bad.json') {
+      res.writeHead(404);
+      res.end('missing');
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ paths: { '/ping': { get: {} } } }));
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : 0;
+  try {
+    const ok = await buildProbePlan({ specPath: `http://127.0.0.1:${port}/ok.json` });
+    assert.equal(ok.discoveredRoutes.length, 1);
+    await assert.rejects(
+      () => buildProbePlan({ specPath: `http://127.0.0.1:${port}/bad.json` }),
+      /HTTP 404/
+    );
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
 });

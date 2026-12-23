@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 import { buildTirionPrompt, runTirionFix } from './fixer.ts';
 
@@ -37,5 +40,25 @@ test('runTirionFix reports failure cleanly when autofix binary fails', async () 
     assert.ok(typeof result.summary === 'string' && result.summary.length > 0);
   } finally {
     process.env.PATH = prevPath;
+  }
+});
+
+test('runTirionFix captures git diff on successful headless run', async () => {
+  const tmpBin = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-fake-bin-'));
+  const fakeTirion = path.join(tmpBin, 'tirion');
+  const fakeGit = path.join(tmpBin, 'git');
+  fs.writeFileSync(fakeTirion, '#!/bin/sh\necho "patched endpoint"\n', { mode: 0o755 });
+  fs.writeFileSync(fakeGit, '#!/bin/sh\necho "diff --git a/a.js b/a.js\n+fixed"\n', { mode: 0o755 });
+  const prevPath = process.env.PATH;
+  process.env.PATH = `${tmpBin}:${prevPath ?? ''}`;
+  try {
+    const result = await runTirionFix(sampleFinding, { enableAutofix: true, timeoutMs: 5000 });
+    assert.equal(result.mode, 'tirion-headless');
+    assert.equal(result.status, 'applied');
+    assert.equal(result.summary, 'patched endpoint');
+    assert.ok(result.diff?.includes('+fixed'));
+  } finally {
+    process.env.PATH = prevPath;
+    fs.rmSync(tmpBin, { recursive: true, force: true });
   }
 });
