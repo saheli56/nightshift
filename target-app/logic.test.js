@@ -46,6 +46,14 @@ test('summarizeInvoice totals valid items', () => {
   assert.equal(result.subtotal, 20);
 });
 
+test('summarizeInvoice validates missing or invalid payload / items', () => {
+  for (const val of [undefined, null, {}, { items: null }, { items: 'not-an-array' }, { items: [{ price: '10', qty: 2 }] }, { items: [{ price: 10, qty: -1 }] }]) {
+    const result = summarizeInvoice(val);
+    assert.equal(result.status, 400);
+    assert.equal(typeof result.error, 'string');
+  }
+});
+
 test('searchCatalog matches plain text', () => {
   const result = searchCatalog('Omega');
   assert.equal(result.status, 200);

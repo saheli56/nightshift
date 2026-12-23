@@ -19191,3 +19191,9 @@
 [2026-12-23T12:24:43.861Z] [test] verified state helper
 [2026-12-23T12:24:45.906Z] [test] verified state helper
 [2026-12-23T12:25:01.588Z] [test] verified state helper
+[2026-12-23T12:26:03.260Z] [fixer] Fix step for post-api-users-slug-edge-number: applied (tirion-headless)
+[2026-12-23T12:26:03.268Z] [prober] Running probe post-api-invoices-parse-empty-object (POST /api/invoices/parse)
+[2026-12-23T12:26:03.270Z] [prober] FAILURE in post-api-invoices-parse-empty-object (2ms): Server crashed with HTTP 500: Cannot read properties of undefined (reading 'reduce')
+[2026-12-23T12:26:14.861Z] [test] verified state helper
+[2026-12-23T12:26:17.511Z] [test] verified state helper
+[2026-12-23T12:26:22.386Z] [test] verified state helper

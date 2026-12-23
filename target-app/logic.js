@@ -33,6 +33,14 @@ export function buildUserSlug(name) {
 }
 
 export function summarizeInvoice(invoice) {
+  if (!invoice || typeof invoice !== 'object' || !Array.isArray(invoice.items)) {
+    return { error: 'invoice must be an object with an items array', status: 400 };
+  }
+  for (const item of invoice.items) {
+    if (!item || typeof item !== 'object' || typeof item.price !== 'number' || typeof item.qty !== 'number' || item.price < 0 || item.qty < 0) {
+      return { error: 'each item must have valid numeric price and qty', status: 400 };
+    }
+  }
   const subtotal = invoice.items.reduce((sum, item) => sum + item.price * item.qty, 0);
   return { status: 200, itemCount: invoice.items.length, subtotal: Number(subtotal.toFixed(2)) };
 }
