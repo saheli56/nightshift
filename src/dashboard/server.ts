@@ -16,6 +16,30 @@ const MIME_TYPES: Record<string, string> = {
   '.json': 'application/json',
 };
 
+function collectStaticAssets(rootDir: string): Map<string, string> {
+  const assets = new Map<string, string>();
+  if (!fs.existsSync(rootDir)) {
+    return assets;
+  }
+
+  function walk(dir: string): void {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(fullPath);
+      } else if (entry.isFile()) {
+        const relative = `/${path.relative(rootDir, fullPath).replaceAll(path.sep, '/')}`;
+        assets.set(relative, fullPath);
+      }
+    }
+  }
+
+  walk(rootDir);
+  return assets;
+}
+
+const STATIC_ASSETS = collectStaticAssets(DIST_DIR);
+
 function readCheckpoint(): RunState | null {
   if (!fs.existsSync(CHECKPOINT_PATH)) {
     return null;
@@ -46,20 +70,16 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  const candidate = path.join(DIST_DIR, reqPath === '/' ? 'index.html' : reqPath);
-  const safePath = candidate.startsWith(DIST_DIR) && fs.existsSync(candidate)
-    ? candidate
-    : path.join(DIST_DIR, 'index.html');
-
-  if (!fs.existsSync(safePath)) {
+  const assetPath = STATIC_ASSETS.get(reqPath) ?? STATIC_ASSETS.get('/index.html');
+  if (!assetPath) {
     res.writeHead(503, { 'Content-Type': 'text/plain' });
     res.end('Dashboard not built yet. Run: npm run dashboard:build');
     return;
   }
 
-  const ext = path.extname(safePath);
+  const ext = path.extname(assetPath);
   res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] ?? 'application/octet-stream' });
-  res.end(fs.readFileSync(safePath));
+  res.end(fs.readFileSync(assetPath));
 });
 
 server.listen(PORT, '127.0.0.1', () => {

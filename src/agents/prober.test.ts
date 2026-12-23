@@ -69,3 +69,18 @@ test('runProbe handles ok, 500 crash, and null numeric anomaly', async () => {
     await server.close();
   }
 });
+
+test('runProbe handles unreachable host as network failure', async () => {
+  const result = await runProbe('http://127.0.0.1:1', {
+    id: 'net-fail',
+    method: 'GET',
+    path: '/down',
+    body: null,
+    note: 'offline',
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 0);
+  assert.ok(result.finding?.reason.includes('Request failed:'));
+  assert.ok(typeof result.finding?.latencyMs === 'number');
+  assert.ok(result.finding?.signature?.includes('|0|'));
+});
